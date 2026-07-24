@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+:root {
+  /* Custom Health Indicators (Light Mode) */
+  --health-heart: #ef4444; /* red-500 */
+  --health-spo2: #0ea5e9;  /* sky-500 */
+  --health-sleep: #8b5cf6; /* violet-500 */
+}
+
+@theme inline {
+  --color-health-heart: var(--health-heart);
+  --color-health-spo2: var(--health-spo2);
+  --color-health-sleep: var(--health-sleep);
+  --color-primary: oklch(0.55 0.12 245);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 1);
+  border: 1px solid rgba(241, 245, 249, 1);
+  border-radius: 3rem;
+  box-shadow: 0 20px 60px -15px rgba(0, 0, 0, 0.05);
+}
