@@ -1,8 +1,8 @@
 import { AbsoluteFill, Sequence } from "remotion";
 import { Scene1_IoTConnection } from "./components/scenes/Scene1_IoTConnection";
-import { Scene2_Workout } from "./components/scenes/Scene2_Workout";
-import { Scene3_AIAFib } from "./components/scenes/Scene3_AIAFib";
-import { Scene4_Sleep } from "./components/scenes/Scene4_Sleep";
+import { Scene2_AIAFib } from "./components/scenes/Scene2_AIAFib";
+import { Scene3_Workout } from "./components/scenes/Scene3_Workout";
+import { Scene4_NutritionAI } from "./components/scenes/Scene4_NutritionAI";
 import { Scene5_Telemedicine } from "./components/scenes/Scene5_Telemedicine";
 import { Scene6_Outro } from "./components/scenes/Scene6_Outro";
 import { loadFont as loadMontserrat } from "@remotion/google-fonts/Montserrat";
@@ -22,40 +22,42 @@ export const HealthSensePromo = () => {
   return (
     <AbsoluteFill
       style={{ fontFamily: interFontFamily }}
-      className="bg-[oklch(86.5%_0.012_325.68)]"
+      className="bg-slate-50"
     >
       <style>{`
         h1, h2, h3, h4, h5, h6, .font-heading {
           font-family: ${montserratFontFamily} !important;
         }
       `}</style>
-      {/* Background (Deep Primary Theme) */}
-      <AbsoluteFill className="bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-50/50 via-slate-50 to-slate-50" />
-      {/* 
-        Scene Timing Overview (30fps):
-        0 - 150 (0-5s)    : IoT Connection
-        135 - 345 (4.5-11.5s): Workout Mode
-        330 - 570 (11-19s) : AI & AFib Warning
-        555 - 735 (18.5-24.5s): Sleep
-        720 - 960 (24-32s): Telemedicine
-        945 - 1125 (31.5-37.5s): Outro
+
+      {/* Clean Clinical-Tech Light Background */}
+      <AbsoluteFill className="bg-[radial-gradient(circle_at_top_left,_rgba(14,165,233,0.12),_transparent_45%),radial-gradient(circle_at_bottom_right,_rgba(37,99,235,0.10),_transparent_50%)]" />
+
+      {/*
+        Scene Timing Overview (30fps, total 1185 frames = 39.5s):
+          0 -  150 (0.0s -  5.0s) : Scene 1 - IoT Wearable & BLE 5.0 Connection
+        135 -  390 (4.5s - 13.0s) : Scene 2 - AI AFib V6 Detection & Alert
+        375 -  600 (12.5s - 20.0s): Scene 3 - Running & Active Workout
+        585 -  780 (19.5s - 26.0s): Scene 4 - Cardiovascular Nutrition & AI Assistant
+        765 - 1005 (25.5s - 33.5s): Scene 5 - 1-on-1 Telemedicine & Final Care Summary
+        990 - 1185 (33.0s - 39.5s): Scene 6 - Brand Outro & IUH Team
       */}
       <Sequence durationInFrames={150}>
         <Scene1_IoTConnection />
       </Sequence>
-      <Sequence from={135} durationInFrames={210}>
-        <Scene2_Workout />
+      <Sequence from={135} durationInFrames={255}>
+        <Scene2_AIAFib />
       </Sequence>
-      <Sequence from={330} durationInFrames={240}>
-        <Scene3_AIAFib />
+      <Sequence from={375} durationInFrames={225}>
+        <Scene3_Workout />
       </Sequence>
-      <Sequence from={555} durationInFrames={180}>
-        <Scene4_Sleep />
+      <Sequence from={585} durationInFrames={195}>
+        <Scene4_NutritionAI />
       </Sequence>
-      <Sequence from={720} durationInFrames={240}>
+      <Sequence from={765} durationInFrames={240}>
         <Scene5_Telemedicine />
       </Sequence>
-      <Sequence from={945} durationInFrames={180}>
+      <Sequence from={990} durationInFrames={195}>
         <Scene6_Outro />
       </Sequence>
     </AbsoluteFill>

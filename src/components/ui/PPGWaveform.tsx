@@ -1,70 +1,120 @@
-import React from 'react';
-import { useCurrentFrame, random } from 'remotion';
+import React from "react";
+import { useCurrentFrame } from "remotion";
 
 export const PPGWaveform: React.FC<{
   colorClass?: string;
   isIrregular?: boolean;
-}> = ({ colorClass = 'text-red-500', isIrregular = false }) => {
+  showWindowOverlay?: boolean;
+}> = ({
+  colorClass = "text-blue-600",
+  isIrregular = false,
+  showWindowOverlay = true,
+}) => {
   const frame = useCurrentFrame();
 
-  // Create an SVG path for a continuous wave
-  // Normal wave: regular heartbeat
-  // Irregular: noisy/erratic heartbeat (AFib simulation)
-  
-  const width = 800;
-  const height = 200;
-  const midY = height / 2;
+  const width = 960;
+  const height = 210;
+  const baselineY = 148;
 
-  let path = `M 0 ${midY}`;
-  for (let x = 0; x < width; x += 5) {
-    const timeX = x + frame * 5; // Move left
-    let y = midY;
-    
-    // Simulate heart beat complex (QRS-like but for PPG)
-    const beatPhase = (timeX % 200) / 200;
-    
+  // Deterministic pseudo-random helper for irregular RR intervals & amplitude
+  const pseudo = (n: number) => {
+    const s = Math.sin(n * 12.9898 + 78.233) * 43758.5453;
+    return s - Math.floor(s);
+  };
+
+  let path = `M 0 ${baselineY}`;
+  for (let x = 0; x <= width; x += 4) {
+    const t = x + frame * 5.5;
+    let y = baselineY;
+
     if (!isIrregular) {
-      if (beatPhase > 0.8 && beatPhase < 0.9) {
-        y = midY - Math.sin((beatPhase - 0.8) * Math.PI * 10) * 80;
-      }
+      // Realistic sinus PPG morphology: systolic peak + dicrotic notch + diastolic wave
+      const period = 165;
+      const phase = (t % period) / period;
+      const systolic = Math.exp(-Math.pow((phase - 0.24) / 0.065, 2)) * 96;
+      const diastolic = Math.exp(-Math.pow((phase - 0.48) / 0.095, 2)) * 34;
+      const wander = Math.sin(t / 95) * 4;
+      y = baselineY - systolic - diastolic + wander;
     } else {
-      // Irregular, smaller random peaks simulating AFib
-      if (beatPhase > 0.6 && beatPhase < 0.9) {
-        y = midY - Math.sin((beatPhase - 0.6) * Math.PI * 5) * (random(x) * 50 + 30);
-      }
-      y += (random(x + 1) - 0.5) * 15; // Noise
+      // AFib PPG morphology: irregularly irregular beat intervals + varying amplitudes + baseline tremor
+      const bucket = Math.floor(t / 115);
+      const localPeriod = 82 + pseudo(bucket) * 68;
+      const phase = ((t % localPeriod) + localPeriod) % localPeriod / localPeriod;
+      const amp = 46 + pseudo(bucket + 17) * 58;
+      const systolic = Math.exp(-Math.pow((phase - 0.22) / 0.06, 2)) * amp;
+      const tremor =
+        Math.sin(t * 0.23) * 7 +
+        Math.cos(t * 0.41) * 5 +
+        Math.sin(t * 0.11) * 4;
+      y = baselineY - systolic + tremor;
     }
-    
-    path += ` L ${x} ${y}`;
+
+    path += ` L ${x} ${y.toFixed(1)}`;
   }
 
+  const scanPercent = ((frame * 1.4) % 72) + 4;
+
   return (
-    <div className={`w-full max-w-4xl h-[200px] bg-white/60 backdrop-blur-xl rounded-[2rem] overflow-hidden border border-slate-200 flex items-center shadow-[inset_0_0_40px_rgba(0,0,0,0.5)] relative`}>
-      {/* Grid lines */}
-      <div className="absolute inset-0" style={{ 
-        backgroundImage: 'linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)',
-        backgroundSize: '20px 20px'
-      }} />
-      
-      <svg width={width} height={height} className={`w-full h-full ${colorClass}`}>
+    <div className="w-full h-[220px] bg-slate-950 rounded-[2rem] overflow-hidden border border-slate-800 flex items-center relative shadow-[inset_0_0_50px_rgba(0,0,0,0.65)]">
+      {/* Clinical ECG/PPG Grid */}
+      <div
+        className="absolute inset-0 opacity-25"
+        style={{
+          backgroundImage:
+            "linear-gradient(rgba(148,163,184,0.22) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.22) 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      />
+
+      {/* 30s Sliding Window highlight */}
+      {showWindowOverlay && (
+        <div
+          className={`absolute top-3 bottom-3 w-[24%] rounded-2xl border-2 ${
+            isIrregular
+              ? "bg-rose-500/15 border-rose-400/70"
+              : "bg-cyan-400/12 border-cyan-400/60"
+          }`}
+          style={{ left: `${scanPercent}%` }}
+        >
+          <span
+            className={`absolute top-2 left-3 text-xs font-bold tracking-wider uppercase px-2 py-0.5 rounded-md ${
+              isIrregular
+                ? "bg-rose-500/80 text-white"
+                : "bg-cyan-500/80 text-slate-950"
+            }`}
+          >
+            30s Window
+          </span>
+        </div>
+      )}
+
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        className={`w-full h-full relative z-10 ${colorClass}`}
+        preserveAspectRatio="none"
+      >
         <path
           d={path}
           fill="none"
           stroke="currentColor"
-          strokeWidth="4"
+          strokeWidth="4.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{ filter: 'drop-shadow(0px 0px 5px currentColor)' }}
+          style={{ filter: "drop-shadow(0px 0px 8px currentColor)" }}
         />
       </svg>
-      
-      {/* Scan line effect */}
-      <div 
-        className="absolute top-0 bottom-0 w-1 bg-white/50 shadow-[0_0_10px_white]"
-        style={{
-          left: `${(frame * 2) % 100}%`
-        }}
-      />
+
+      {/* Live status pill */}
+      <div className="absolute bottom-3 right-5 z-20 flex items-center space-x-2 bg-slate-900/85 border border-slate-700 px-4 py-1.5 rounded-full">
+        <div
+          className={`w-2.5 h-2.5 rounded-full ${
+            isIrregular ? "bg-rose-500" : "bg-emerald-400"
+          }`}
+        />
+        <span className="text-sm font-semibold text-slate-200 tracking-wide">
+          {isIrregular ? "PPG 25Hz • RR Bất thường" : "PPG 25Hz • SQI Đạt chuẩn"}
+        </span>
+      </div>
     </div>
   );
 };

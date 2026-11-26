@@ -1,6 +1,6 @@
-import { Composition } from 'remotion';
-import { HealthSensePromo } from './Composition';
-import './index.css';
+import { Composition } from "remotion";
+import { HealthSensePromo } from "./Composition";
+import "./index.css";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -8,7 +8,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="HealthSensePromo"
         component={HealthSensePromo}
-        durationInFrames={1125}
+        durationInFrames={1185}
         fps={30}
         width={1920}
         height={1080}
